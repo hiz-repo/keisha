@@ -16,7 +16,7 @@ export function PresetPicker({ ref, onPick, onScratch }: Props) {
       <p id="presets" className="presets-label">
         グループを選ぶ
       </p>
-      {PRESETS.map((preset) => {
+      {PRESETS.map((preset, index) => {
         const Icon = ICONS[preset.id]
         return (
           <button
@@ -24,9 +24,13 @@ export function PresetPicker({ ref, onPick, onScratch }: Props) {
             type="button"
             className="preset"
             aria-label={`${preset.label}（${preset.groups.join('、')}）`}
+            style={{ '--i': index }}
             onClick={() => onPick(preset)}
           >
-            <Icon />
+            {/* 登場時に跳ねる枠と、ホバーで跳ねるアイコンを分け、互いの動きを打ち消さない */}
+            <span className="preset-icon">
+              <Icon />
+            </span>
             {preset.label}
           </button>
         )
