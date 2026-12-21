@@ -7,7 +7,8 @@ const GAP = 16
 
 /**
  * スマホのキーボードが出たら入力中の欄をその上に見せ、閉じたら元の位置に戻す。
- * iOSのSafariは、キーボードが出ても画面の高さを変えず、自動で入力欄を見せないことがある
+ * iOSのSafariは、キーボードが出ても画面の高さを変えず、自動で入力欄を見せないことがある。
+ * 表示中は<html>にdata-keyboardを付ける
  */
 export function useKeyboardAvoidance() {
   useEffect(() => {
@@ -37,6 +38,7 @@ export function useKeyboardAvoidance() {
       const keyboard = root.clientHeight - viewport.height * viewport.scale
       const wasOpen = open
       open = keyboard > KEYBOARD_MIN
+      root.toggleAttribute('data-keyboard', open)
       if (open) {
         // 一番下の欄もキーボードの上まで持ち上げられるよう、下に余白を足す
         root.style.setProperty('--keyboard', `${keyboard}px`)
@@ -56,6 +58,7 @@ export function useKeyboardAvoidance() {
     return () => {
       document.removeEventListener('focusin', onFocusIn)
       viewport.removeEventListener('resize', onResize)
+      root.removeAttribute('data-keyboard')
       root.style.removeProperty('--keyboard')
     }
   }, [])

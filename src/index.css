@@ -549,6 +549,11 @@ button:disabled {
   margin-inline: -1rem;
   padding: 1rem 1rem calc(env(safe-area-inset-bottom) + 0.75rem);
   background: linear-gradient(transparent, var(--beer) 1rem);
+
+  /* キーボードの表示中は、入力の邪魔にならないよう隠す */
+  [data-keyboard] & {
+    display: none;
+  }
 }
 
 .slope-track {
