@@ -245,6 +245,10 @@ export function split(input: SplitInput): SplitResult {
       unit = UNITS[UNITS.indexOf(unit) - 1]
       rounded = roundTiers(tiers, total, unit, rounding)
     }
+    // 丸めた結果がたまたま粗い単位の倍数にそろっていれば、実際の刻みとしてそちらを示す
+    if (rounded.amounts.some((a) => a > 0)) {
+      unit = UNITS.findLast((u) => rounded.amounts.every((a) => a % u === 0))!
+    }
   }
 
   const top = Math.max(...ideals)

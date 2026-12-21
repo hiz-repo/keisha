@@ -37,6 +37,21 @@ test('一般的な飲み会では1000円単位になる', () => {
   }
 })
 
+test('自動のときは、実際の支払額がそろっている最も粗い単位を示す', () => {
+  // 平均は2000円未満で500円単位で丸めるが、結果はすべて1000円の倍数
+  const coarse = run({ total: 24562, counts: [2, 8, 3], slope: 0.35 })
+  assert.deepEqual(coarse.amounts, [3000, 2000, 1000])
+  assert.equal(coarse.unit, 1000)
+  const fine = run({ total: 24562, counts: [2, 8, 3], slope: 0.1 })
+  assert.deepEqual(fine.amounts, [2500, 2000, 1500])
+  assert.equal(fine.unit, 500)
+  // 自分で選んだ単位はそのまま
+  assert.equal(
+    run({ total: 24562, counts: [2, 8, 3], slope: 0.35, unit: 500 }).unit,
+    500,
+  )
+})
+
 test('未入力や0人でも壊れない', () => {
   assert.deepEqual(run({ total: 0 }).amounts, [0, 0, 0])
   assert.deepEqual(run({ counts: [0, 0] }).amounts, [0, 0])
@@ -97,7 +112,8 @@ test('固定額のままでは合計に合わないときは、固定を優先�
   const over = run({ total: 8000, fixed: [5000, null, null] })
   assert.deepEqual(over.amounts, [5000, 0, 0])
   assert.equal(over.diff, 2000)
-  assert.equal(over.unit, 100)
+  // 差額を縮めようと単位を細かくしすぎない
+  assert.equal(over.unit, 1000)
   const under = run({ fixed: [1000, null, null] })
   assert.deepEqual(under.amounts, [1000, 1000, 1000])
   assert.equal(under.diff, -23000)
