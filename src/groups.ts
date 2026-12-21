@@ -1,4 +1,10 @@
-export type Group = { id: number; name: string; count: number }
+export type Group = {
+  id: number
+  name: string
+  count: number
+  /** 固定した1人あたりの支払額 */
+  fixed?: number
+}
 
 export const MAX_GROUPS = 10
 export const MAX_COUNT = 999

@@ -43,7 +43,8 @@ const isGroups = (value: unknown): value is Group[] =>
     (group) =>
       Number.isInteger(group?.id) &&
       typeof group.name === 'string' &&
-      isIntegerIn(group.count, 0, MAX_COUNT),
+      isIntegerIn(group.count, 0, MAX_COUNT) &&
+      (group.fixed === undefined || isIntegerIn(group.fixed, 0, MAX_TOTAL)),
   ) &&
   new Set(value.map((group) => group.id)).size === value.length
 

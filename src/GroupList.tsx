@@ -1,7 +1,7 @@
 import { blurOnEnter } from './blurOnEnter.ts'
 import { formatNumber } from './format.ts'
 import { defaultLabel, groupLabel, MAX_COUNT, type Group } from './groups.ts'
-import { GripIcon, MinusIcon, PlusIcon, TrashIcon } from './icons.tsx'
+import { GripIcon, LockIcon, MinusIcon, PlusIcon, TrashIcon } from './icons.tsx'
 import { NumberField } from './NumberField.tsx'
 import { SETTLE_MS, useDragReorder } from './useDragReorder.ts'
 
@@ -10,6 +10,8 @@ type Props = {
   amounts: number[]
   shares: number[]
   newGroupId: number | null
+  /** 金額をタップして固定できるか */
+  fixable: boolean
   onChange: (id: number, patch: Partial<Omit<Group, 'id'>>) => void
   onMove: (from: number, to: number) => void
   onRemove: (id: number) => void
@@ -20,6 +22,7 @@ export function GroupList({
   amounts,
   shares,
   newGroupId,
+  fixable,
   onChange,
   onMove,
   onRemove,
@@ -42,6 +45,7 @@ export function GroupList({
         const label = groupLabel(group, index)
         const amount = formatNumber(amounts[index])
         const offset = offsetOf(index)
+        const fixed = group.fixed !== undefined
         return (
           <li
             key={group.id}
@@ -119,15 +123,28 @@ export function GroupList({
                 <TrashIcon />
               </button>
             ) : (
-              <p
+              <button
+                type="button"
                 className="amount"
+                aria-pressed={fixed}
+                aria-label={`${label}の金額を固定（${amount}円）`}
                 data-zero={amounts[index] === 0 || undefined}
+                disabled={!fixable}
+                onClick={() =>
+                  onChange(group.id, {
+                    fixed: fixed ? undefined : amounts[index],
+                  })
+                }
               >
+                <span className="lock">
+                  <LockIcon />
+                  固定
+                </span>
                 <b key={amount} className="number">
                   {amount}
                 </b>
                 円
-              </p>
+              </button>
             )}
           </li>
         )

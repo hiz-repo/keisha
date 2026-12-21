@@ -62,6 +62,7 @@ function App() {
     split({
       total,
       counts: groups.map((group) => group.count),
+      fixed: groups.map((group) => group.fixed ?? null),
       slope: slope / 100,
       unit,
       rounding,
@@ -71,9 +72,16 @@ function App() {
 
   const payers = groups.flatMap((group, i) =>
     group.count > 0
-      ? [{ label: groupLabel(group, i), amount: result.amounts[i] }]
+      ? [
+          {
+            label: groupLabel(group, i),
+            amount: result.amounts[i],
+            fixed: group.fixed !== undefined,
+          },
+        ]
       : [],
   )
+  const freePayers = payers.filter((payer) => !payer.fixed)
   const ready = total > 0 && payers.length > 0
 
   const updatePreferences = (patch: Partial<Preferences>) =>
@@ -85,11 +93,24 @@ function App() {
     setNewGroupId(id)
   }
 
+  // 0人のグループは支払わないので、固定も外す
   const updateGroup = (id: number, patch: Partial<Omit<Group, 'id'>>) =>
-    setGroups((prev) => prev.map((g) => (g.id === id ? { ...g, ...patch } : g)))
+    setGroups((prev) =>
+      prev.map((g) => {
+        if (g.id !== id) return g
+        const next = { ...g, ...patch }
+        return next.count === 0 ? { ...next, fixed: undefined } : next
+      }),
+    )
 
+  // 並べ替えると金額の大小関係が変わるので、固定はすべて外す
   const moveGroup = (from: number, to: number) =>
-    setGroups((prev) => prev.toSpliced(from, 1).toSpliced(to, 0, prev[from]))
+    setGroups((prev) =>
+      prev
+        .toSpliced(from, 1)
+        .toSpliced(to, 0, prev[from])
+        .map((g) => ({ ...g, fixed: undefined })),
+    )
 
   // 押したボタンが消えても操作を続けられるように、次の操作対象へフォーカスを移す
   const pickPreset = (preset: Preset) => {
@@ -159,6 +180,7 @@ function App() {
                 amounts={result.amounts}
                 shares={result.shares}
                 newGroupId={newGroupId}
+                fixable={total > 0}
                 onChange={updateGroup}
                 onMove={moveGroup}
                 onRemove={removeGroup}
@@ -207,7 +229,10 @@ function App() {
               valueText={payers
                 .map(({ label, amount }) => `${label} ${amount}円`)
                 .join('、')}
-              topLabel={payers[0]?.label ?? groupLabel(groups[0], 0)}
+              topLabel={
+                (freePayers[0] ?? payers[0])?.label ?? groupLabel(groups[0], 0)
+              }
+              disabled={payers.length > 0 && freePayers.length === 0}
               onChange={(slope) => updatePreferences({ slope })}
             />
             <button

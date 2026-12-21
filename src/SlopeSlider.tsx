@@ -2,12 +2,19 @@ type Props = {
   value: number
   valueText: string
   topLabel: string
+  disabled?: boolean
   onChange: (value: number) => void
 }
 
 const BARS = 25
 
-export function SlopeSlider({ value, valueText, topLabel, onChange }: Props) {
+export function SlopeSlider({
+  value,
+  valueText,
+  topLabel,
+  disabled,
+  onChange,
+}: Props) {
   return (
     <>
       <div className="slope-track">
@@ -30,6 +37,7 @@ export function SlopeSlider({ value, valueText, topLabel, onChange }: Props) {
           aria-label="傾斜"
           aria-valuetext={valueText || undefined}
           value={value}
+          disabled={disabled}
           onChange={(e) => onChange(Number(e.currentTarget.value))}
         />
       </div>
