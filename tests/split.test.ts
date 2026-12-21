@@ -52,6 +52,17 @@ test('自動のときは、実際の支払額がそろっている最も粗い�
   )
 })
 
+test('バーの比率は、丸めた後の1人あたりの額に比例する', () => {
+  const { amounts, shares } = run({
+    total: 24562,
+    counts: [2, 8, 3],
+    slope: 0.35,
+  })
+  assert.deepEqual(amounts, [3000, 2000, 1000])
+  assert.deepEqual(shares, [1, 2 / 3, 1 / 3])
+  assert.deepEqual(run({ total: 0 }).shares, [0, 0, 0])
+})
+
 test('未入力や0人でも壊れない', () => {
   assert.deepEqual(run({ total: 0 }).amounts, [0, 0, 0])
   assert.deepEqual(run({ counts: [0, 0] }).amounts, [0, 0])

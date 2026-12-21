@@ -21,7 +21,7 @@ export type SplitInput = {
 export type SplitResult = {
   /** 1人あたりの支払額 */
   amounts: number[]
-  /** 丸める前の支払額の、最大額に対する比率（0〜1） */
+  /** 1人あたりの支払額の、最大額に対する比率（0〜1） */
   shares: number[]
   unit: Unit
   /** 集金額 − 合計金額 */
@@ -251,12 +251,9 @@ export function split(input: SplitInput): SplitResult {
     }
   }
 
-  const top = Math.max(...ideals)
   const amounts = [...zeros]
-  const shares = [...zeros]
-  active.forEach((index, i) => {
-    amounts[index] = rounded.amounts[i]
-    shares[index] = top > 0 ? ideals[i] / top : 0
-  })
+  active.forEach((index, i) => (amounts[index] = rounded.amounts[i]))
+  const top = Math.max(...amounts)
+  const shares = amounts.map((a) => (top > 0 ? a / top : 0))
   return { amounts, shares, unit, diff: rounded.diff }
 }
