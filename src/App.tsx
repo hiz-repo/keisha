@@ -29,6 +29,7 @@ import {
 } from './storage.ts'
 import { HINT_OUT_MS, useHint } from './useHint.ts'
 import { useKeyboardAvoidance } from './useKeyboardAvoidance.ts'
+import { useScrollClamp } from './useScrollClamp.ts'
 
 type CopyState = 'idle' | 'copied' | 'failed'
 
@@ -49,6 +50,7 @@ function App() {
   const presetsRef = useRef<HTMLDivElement>(null)
 
   useKeyboardAvoidance()
+  useScrollClamp()
   useEffect(() => savePreferences(preferences), [preferences])
   useEffect(() => saveTotal(total), [total])
   useEffect(() => saveGroups(groups), [groups])
