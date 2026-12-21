@@ -5,10 +5,7 @@ const SETTLE_MS = 150
 
 /**
  * スクロール位置が、ページの下端を越えたまま残らないようにする。
- * iOSのブラウザは、ページが短くなったり（グループのリセット、キーボードを閉じたとき）、
- * アドレスバーが出入りして画面の高さが変わったりしても、スクロール位置を戻さないことがある。
- * すると上部がアドレスバーの裏に隠れ、下端の先に何もない帯が見えたままになる。
- * 指で動かしている間や慣性で動いている間は、跳ね返りとぶつからないよう待つ
+ * iOSのブラウザは、ページが短くなったりアドレスバーが出入りしたりしても、スクロール位置を戻さないことがある
  */
 export function useScrollClamp() {
   useEffect(() => {
@@ -51,13 +48,11 @@ export function useScrollClamp() {
       settle()
     }
 
-    // ページの高さの変化は、bodyの大きさで捉える
     const observer = new ResizeObserver(request)
     observer.observe(document.body)
     window.addEventListener('resize', request)
     window.addEventListener('pageshow', request)
     viewport?.addEventListener('resize', request)
-    // 動いている間は待ち直す
     window.addEventListener('scroll', settle, { passive: true })
     window.addEventListener('touchstart', onTouchStart, { passive: true })
     window.addEventListener('touchend', onTouchEnd, { passive: true })

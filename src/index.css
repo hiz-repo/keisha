@@ -817,7 +817,6 @@ button:disabled {
 }
 
 @media (hover: hover) {
-  /* ボタンは動かさず、アイコンだけが跳ねて傾いたままになる */
   .preset:hover .icon {
     rotate: -10deg;
     animation: icon-hop 0.45s ease-out;
@@ -974,7 +973,6 @@ button:disabled {
 
   .presets {
     margin-block: 0;
-    /* 泡の縁から離す */
     padding-top: 1.75rem;
   }
 
