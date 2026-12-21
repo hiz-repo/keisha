@@ -50,3 +50,28 @@ export const GripIcon = () => (
     <path d="M9 6v.01M15 6v.01M9 12v.01M15 12v.01M9 18v.01M15 18v.01" />
   </Icon>
 )
+
+export const ResetIcon = () => (
+  <Icon>
+    <path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5" />
+  </Icon>
+)
+
+export const CompanyIcon = () => (
+  <Icon>
+    <path d="M5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 15 5v15.5M15 9.5h3.5A1.5 1.5 0 0 1 20 11v9.5M3 20.5h18M8.5 7.5h3M8.5 11.5h3M8.5 15.5h3" />
+  </Icon>
+)
+
+export const LabIcon = () => (
+  <Icon>
+    <path d="M8.5 3.5h7M10 3.5v6l-5.2 8.6a1.6 1.6 0 0 0 1.4 2.4h11.6a1.6 1.6 0 0 0 1.4-2.4L14 9.5v-6M7.2 14.5h9.6" />
+  </Icon>
+)
+
+export const CircleIcon = () => (
+  <Icon>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8" />
+  </Icon>
+)

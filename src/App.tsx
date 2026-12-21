@@ -1,21 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { copyText } from './clipboard.ts'
 import { formatNumber, formatSigned } from './format.ts'
 import { GroupList } from './GroupList.tsx'
-import { groupLabel, MAX_GROUPS, type Group } from './groups.ts'
-import { CheckIcon, CopyIcon, PlusIcon, TuneIcon } from './icons.tsx'
+import {
+  groupLabel,
+  groupsOf,
+  MAX_GROUPS,
+  type Group,
+  type Preset,
+} from './groups.ts'
+import { CheckIcon, CopyIcon, PlusIcon, ResetIcon, TuneIcon } from './icons.tsx'
 import { Mug } from './Mug.tsx'
 import { NumberField } from './NumberField.tsx'
+import { PresetPicker } from './PresetPicker.tsx'
 import { SettingsSheet } from './SettingsSheet.tsx'
 import { SlopeSlider } from './SlopeSlider.tsx'
 import { split, type Rounding } from './split.ts'
 import {
-  loadSettings,
+  loadGroups,
+  loadPreferences,
   loadTotal,
   MAX_TOTAL,
-  saveSettings,
+  saveGroups,
+  savePreferences,
   saveTotal,
-  type Settings,
+  type Preferences,
 } from './storage.ts'
 
 type CopyState = 'idle' | 'copied' | 'failed'
@@ -27,21 +37,25 @@ const COPY_LABELS: Record<CopyState, string> = {
 }
 
 function App() {
-  const [settings, setSettings] = useState(loadSettings)
+  const [preferences, setPreferences] = useState(loadPreferences)
   const [total, setTotal] = useState(loadTotal)
+  const [groups, setGroups] = useState(loadGroups)
   const [newGroupId, setNewGroupId] = useState<number | null>(null)
   const [copyState, setCopyState] = useState<CopyState>('idle')
   const sheetRef = useRef<HTMLDialogElement>(null)
+  const cardRef = useRef<HTMLElement>(null)
+  const presetsRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => saveSettings(settings), [settings])
+  useEffect(() => savePreferences(preferences), [preferences])
   useEffect(() => saveTotal(total), [total])
+  useEffect(() => saveGroups(groups), [groups])
   useEffect(() => {
     if (copyState === 'idle') return
     const timer = setTimeout(() => setCopyState('idle'), 2000)
     return () => clearTimeout(timer)
   }, [copyState])
 
-  const { groups, slope, unit, rounding } = settings
+  const { slope, unit, rounding } = preferences
   const resultFor = (rounding: Rounding) =>
     split({
       total,
@@ -60,16 +74,38 @@ function App() {
   )
   const ready = total > 0 && payers.length > 0
 
-  const updateSettings = (patch: Partial<Settings>) =>
-    setSettings((prev) => ({ ...prev, ...patch }))
-
-  const updateGroups = (update: (groups: Group[]) => Group[]) =>
-    setSettings((prev) => ({ ...prev, groups: update(prev.groups) }))
+  const updatePreferences = (patch: Partial<Preferences>) =>
+    setPreferences((prev) => ({ ...prev, ...patch }))
 
   const addGroup = () => {
-    const id = Math.max(...groups.map((group) => group.id)) + 1
-    updateGroups((prev) => [...prev, { id, name: '', count: 1 }])
+    const id = Math.max(0, ...groups.map((group) => group.id)) + 1
+    setGroups((prev) => [...prev, { id, name: '', count: 1 }])
     setNewGroupId(id)
+  }
+
+  const updateGroup = (id: number, patch: Partial<Omit<Group, 'id'>>) =>
+    setGroups((prev) => prev.map((g) => (g.id === id ? { ...g, ...patch } : g)))
+
+  const moveGroup = (from: number, to: number) =>
+    setGroups((prev) => prev.toSpliced(from, 1).toSpliced(to, 0, prev[from]))
+
+  // ボタンが消えてもキーボード操作を続けられるように、次の操作対象へ移る
+  const pickPreset = (preset: Preset) => {
+    flushSync(() => {
+      setGroups(groupsOf(preset))
+      setNewGroupId(null)
+    })
+    cardRef.current?.focus()
+  }
+
+  const resetGroups = () => {
+    flushSync(() => setGroups([]))
+    presetsRef.current?.querySelector('button')?.focus()
+  }
+
+  const removeGroup = (id: number) => {
+    if (groups.length === 1) resetGroups()
+    else setGroups((prev) => prev.filter((g) => g.id !== id))
   }
 
   const copy = async () => {
@@ -107,70 +143,81 @@ function App() {
           円
         </label>
 
-        <section className="card" aria-label="1人あたりの支払額">
-          <div className="card-body">
-            <GroupList
-              groups={groups}
-              amounts={result.amounts}
-              shares={result.shares}
-              newGroupId={newGroupId}
-              onChange={(id, patch) =>
-                updateGroups((prev) =>
-                  prev.map((g) => (g.id === id ? { ...g, ...patch } : g)),
-                )
-              }
-              onMove={(from, to) =>
-                updateGroups((prev) =>
-                  prev.toSpliced(from, 1).toSpliced(to, 0, prev[from]),
-                )
-              }
-              onRemove={(id) =>
-                updateGroups((prev) => prev.filter((g) => g.id !== id))
-              }
-            />
-            {groups.length < MAX_GROUPS && (
-              <button type="button" className="add" onClick={addGroup}>
-                <PlusIcon />
-                グループ
+        {groups.length > 0 && (
+          <section
+            ref={cardRef}
+            className="card"
+            aria-label="1人あたりの支払額"
+            tabIndex={-1}
+          >
+            <div className="card-body">
+              <GroupList
+                groups={groups}
+                amounts={result.amounts}
+                shares={result.shares}
+                newGroupId={newGroupId}
+                onChange={updateGroup}
+                onMove={moveGroup}
+                onRemove={removeGroup}
+              />
+              <div className="card-actions">
+                {groups.length < MAX_GROUPS && (
+                  <button type="button" onClick={addGroup}>
+                    <PlusIcon />
+                    グループ
+                  </button>
+                )}
+                <button type="button" onClick={resetGroups}>
+                  <ResetIcon />
+                  リセット
+                </button>
+              </div>
+            </div>
+            <div className="card-foot">
+              <button
+                type="button"
+                className="unit"
+                aria-haspopup="dialog"
+                onClick={() => sheetRef.current?.showModal()}
+              >
+                <TuneIcon />
+                {formatNumber(result.unit)}円単位
               </button>
-            )}
-          </div>
-          <div className="card-foot">
+              <p className="diff">
+                {result.diff < 0 ? '不足' : 'あまり'}
+                <b className="number">{formatSigned(result.diff)}円</b>
+              </p>
+            </div>
+          </section>
+        )}
+
+        {groups.length === 0 ? (
+          <PresetPicker
+            ref={presetsRef}
+            onPick={pickPreset}
+            onScratch={addGroup}
+          />
+        ) : (
+          <div className="controls">
+            <SlopeSlider
+              value={slope}
+              valueText={payers
+                .map(({ label, amount }) => `${label} ${amount}円`)
+                .join('、')}
+              topLabel={payers[0]?.label ?? groupLabel(groups[0], 0)}
+              onChange={(slope) => updatePreferences({ slope })}
+            />
             <button
               type="button"
-              className="unit"
-              aria-haspopup="dialog"
-              onClick={() => sheetRef.current?.showModal()}
+              className="primary"
+              data-state={ready ? copyState : 'waiting'}
+              onClick={copy}
             >
-              <TuneIcon />
-              {formatNumber(result.unit)}円単位
+              {copyState === 'copied' ? <CheckIcon /> : <CopyIcon />}
+              <span aria-live="polite">{COPY_LABELS[copyState]}</span>
             </button>
-            <p className="diff">
-              {result.diff < 0 ? '不足' : 'あまり'}
-              <b className="number">{formatSigned(result.diff)}円</b>
-            </p>
           </div>
-        </section>
-
-        <div className="controls">
-          <SlopeSlider
-            value={slope}
-            valueText={payers
-              .map(({ label, amount }) => `${label} ${amount}円`)
-              .join('、')}
-            topLabel={payers[0]?.label ?? groupLabel(groups[0], 0)}
-            onChange={(slope) => updateSettings({ slope })}
-          />
-          <button
-            type="button"
-            className="primary"
-            data-state={ready ? copyState : 'waiting'}
-            onClick={copy}
-          >
-            {copyState === 'copied' ? <CheckIcon /> : <CopyIcon />}
-            <span aria-live="polite">{COPY_LABELS[copyState]}</span>
-          </button>
-        </div>
+        )}
       </main>
 
       <footer className="footer">© 2026 Hidezo Suganuma</footer>
@@ -180,8 +227,8 @@ function App() {
         unit={unit}
         rounding={rounding}
         diffs={{ over: results.over.diff, under: results.under.diff }}
-        onUnitChange={(unit) => updateSettings({ unit })}
-        onRoundingChange={(rounding) => updateSettings({ rounding })}
+        onUnitChange={(unit) => updatePreferences({ unit })}
+        onRoundingChange={(rounding) => updatePreferences({ rounding })}
       />
     </div>
   )

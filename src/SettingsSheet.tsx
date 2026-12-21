@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import { useRef, type RefObject } from 'react'
 import { formatNumber, formatSigned } from './format.ts'
 import { UNITS, type Rounding, type UnitSetting } from './split.ts'
 
@@ -24,12 +24,22 @@ export function SettingsSheet({
   onUnitChange,
   onRoundingChange,
 }: Props) {
+  // シートの中で押して背景で離したときは、閉じない
+  const pressedBackdrop = useRef(false)
+
   return (
     <dialog
       ref={ref}
       className="sheet"
       aria-label="端数の設定"
-      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      onPointerDown={(e) => {
+        pressedBackdrop.current = e.target === e.currentTarget
+      }}
+      onClick={(e) => {
+        if (pressedBackdrop.current && e.target === e.currentTarget) {
+          e.currentTarget.close()
+        }
+      }}
     >
       <form method="dialog" className="sheet-body">
         <fieldset className="units">

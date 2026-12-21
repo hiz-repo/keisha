@@ -28,7 +28,7 @@ export function SlopeSlider({ value, valueText, topLabel, onChange }: Props) {
           min={0}
           max={100}
           aria-label="傾斜"
-          aria-valuetext={valueText}
+          aria-valuetext={valueText || undefined}
           value={value}
           onChange={(e) => onChange(Number(e.currentTarget.value))}
         />

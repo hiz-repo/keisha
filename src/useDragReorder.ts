@@ -1,7 +1,15 @@
-import { useState, type KeyboardEvent, type PointerEvent } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react'
 import { flushSync } from 'react-dom'
 
 type Drag = {
+  items: readonly unknown[]
+  pointerId: number
   from: number
   to: number
   startY: number
@@ -17,16 +25,31 @@ const clamp = (value: number, min: number, max: number) =>
 
 /** 高さの揃ったリストを、つまみのドラッグか上下キーで並べ替える */
 export function useDragReorder(
-  rowCount: number,
+  items: readonly unknown[],
   onMove: (from: number, to: number) => void,
 ) {
-  const [drag, setDrag] = useState<Drag | null>(null)
-  const lastIndex = rowCount - 1
+  const [state, setDrag] = useState<Drag | null>(null)
+  // 途中で行が増減したら、ずれた位置に動かさないよう並べ替えをやめる
+  const drag = state?.items === items ? state : null
+  const lastIndex = items.length - 1
+
+  const settle = useEffectEvent(({ from, to }: Drag) => {
+    setDrag(null)
+    if (from !== to) onMove(from, to)
+  })
+
+  useEffect(() => {
+    if (drag?.phase !== 'settling') return
+    const timer = setTimeout(() => settle(drag), SETTLE_MS)
+    return () => clearTimeout(timer)
+  }, [drag])
 
   const start = (e: PointerEvent, index: number) => {
     if (drag || e.button !== 0) return
     e.currentTarget.setPointerCapture(e.pointerId)
     setDrag({
+      items,
+      pointerId: e.pointerId,
       from: index,
       to: index,
       startY: e.clientY,
@@ -37,7 +60,7 @@ export function useDragReorder(
   }
 
   const move = (e: PointerEvent) => {
-    if (drag?.phase !== 'moving') return
+    if (drag?.phase !== 'moving' || e.pointerId !== drag.pointerId) return
     const { from, rowHeight, startY } = drag
     const offset = clamp(
       e.clientY - startY,
@@ -47,22 +70,22 @@ export function useDragReorder(
     setDrag({ ...drag, offset, to: from + Math.round(offset / rowHeight) })
   }
 
-  const end = () => {
-    if (drag?.phase !== 'moving') return
-    const { from, to, rowHeight } = drag
-    setDrag({ ...drag, offset: (to - from) * rowHeight, phase: 'settling' })
-    setTimeout(() => {
-      setDrag(null)
-      onMove(from, to)
-    }, SETTLE_MS)
+  const end = (e: PointerEvent) => {
+    if (drag?.phase !== 'moving' || e.pointerId !== drag.pointerId) return
+    // 操作が中断されたら元の位置に戻す
+    const to = e.type === 'pointercancel' ? drag.from : drag.to
+    const offset = (to - drag.from) * drag.rowHeight
+    setDrag({ ...drag, to, offset, phase: 'settling' })
   }
 
   const moveByKey = (e: KeyboardEvent<HTMLElement>, index: number) => {
     const step = { ArrowUp: -1, ArrowDown: 1 }[e.key]
     if (!step || drag) return
     e.preventDefault()
+    const to = clamp(index + step, 0, lastIndex)
+    if (to === index) return
     const grip = e.currentTarget
-    flushSync(() => onMove(index, clamp(index + step, 0, lastIndex)))
+    flushSync(() => onMove(index, to))
     grip.focus()
   }
 

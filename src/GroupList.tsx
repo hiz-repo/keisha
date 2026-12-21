@@ -25,7 +25,7 @@ export function GroupList({
   onRemove,
 }: Props) {
   const { sorting, phaseOf, offsetOf, gripProps } = useDragReorder(
-    groups.length,
+    groups,
     onMove,
   )
 
@@ -109,7 +109,7 @@ export function GroupList({
               </button>
             </div>
 
-            {group.count === 0 && groups.length > 1 ? (
+            {group.count === 0 ? (
               <button
                 type="button"
                 className="remove"

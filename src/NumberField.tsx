@@ -92,7 +92,11 @@ export function NumberField({
           }
         }}
         onCompositionEnd={(e) => commit(e.currentTarget)}
-        onKeyDown={blurOnEnter}
+        onKeyDown={(e) => {
+          // キーボードで操作した後のクリックは、カーソル位置の指定とみなす
+          justFocused.current = false
+          blurOnEnter(e)
+        }}
       />
     </span>
   )
