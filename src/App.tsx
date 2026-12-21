@@ -275,7 +275,7 @@ function App() {
         )}
       </main>
 
-      <footer className="footer">© 2026 Hidezo Suganuma</footer>
+      <footer className="footer">© Hidezo Suganuma</footer>
 
       <SettingsSheet
         ref={sheetRef}
