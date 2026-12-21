@@ -27,6 +27,7 @@ import {
   saveTotal,
   type Preferences,
 } from './storage.ts'
+import { useKeyboardAvoidance } from './useKeyboardAvoidance.ts'
 
 type CopyState = 'idle' | 'copied' | 'failed'
 
@@ -46,6 +47,7 @@ function App() {
   const cardRef = useRef<HTMLElement>(null)
   const presetsRef = useRef<HTMLDivElement>(null)
 
+  useKeyboardAvoidance()
   useEffect(() => savePreferences(preferences), [preferences])
   useEffect(() => saveTotal(total), [total])
   useEffect(() => saveGroups(groups), [groups])
@@ -89,13 +91,14 @@ function App() {
   const moveGroup = (from: number, to: number) =>
     setGroups((prev) => prev.toSpliced(from, 1).toSpliced(to, 0, prev[from]))
 
-  // ボタンが消えてもキーボード操作を続けられるように、次の操作対象へ移る
+  // 押したボタンが消えても操作を続けられるように、次の操作対象へフォーカスを移す
   const pickPreset = (preset: Preset) => {
     flushSync(() => {
       setGroups(groupsOf(preset))
       setNewGroupId(null)
     })
-    cardRef.current?.focus()
+    // カードに合わせてスクロールすると、ロゴと合計金額が画面の外に出てしまう
+    cardRef.current?.focus({ preventScroll: true })
   }
 
   const resetGroups = () => {

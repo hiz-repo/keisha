@@ -35,7 +35,7 @@
   color: var(--ink);
   background: var(--beer);
   /* 入力中の欄が、下に固定した操作パネルに隠れないように */
-  scroll-padding-bottom: 12rem;
+  scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom));
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -55,6 +55,10 @@ fieldset {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+body {
+  padding-bottom: var(--keyboard, 0px);
 }
 
 button,
@@ -378,6 +382,8 @@ button:disabled {
   & > input {
     padding-inline: var(--inset);
     text-overflow: ellipsis;
+    /* 名前の欄を見せるときは、下の人数の欄まで見せる */
+    scroll-margin-bottom: 3.75rem;
 
     /* 下の人数欄に触れないよう、ほかより細い線で囲む */
     &:focus-visible {
