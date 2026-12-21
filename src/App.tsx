@@ -27,6 +27,7 @@ import {
   saveTotal,
   type Preferences,
 } from './storage.ts'
+import { HINT_OUT_MS, useHint } from './useHint.ts'
 import { useKeyboardAvoidance } from './useKeyboardAvoidance.ts'
 
 type CopyState = 'idle' | 'copied' | 'failed'
@@ -56,6 +57,10 @@ function App() {
     const timer = setTimeout(() => setCopyState('idle'), 2000)
     return () => clearTimeout(timer)
   }, [copyState])
+
+  // グループを作ったら、金額をタップすると固定できることを知らせる。
+  // 合計金額が未入力の間は固定できないので、入力されるまで待つ
+  const hint = useHint(total > 0)
 
   const { slope, unit, rounding } = preferences
   const resultFor = (rounding: Rounding) =>
@@ -94,7 +99,8 @@ function App() {
   }
 
   // 0人のグループは支払わないので、固定も外す
-  const updateGroup = (id: number, patch: Partial<Omit<Group, 'id'>>) =>
+  const updateGroup = (id: number, patch: Partial<Omit<Group, 'id'>>) => {
+    if ('fixed' in patch) hint.dismiss()
     setGroups((prev) =>
       prev.map((g) => {
         if (g.id !== id) return g
@@ -102,6 +108,7 @@ function App() {
         return next.count === 0 ? { ...next, fixed: undefined } : next
       }),
     )
+  }
 
   // 並べ替えると金額の大小関係が変わるので、固定はすべて外す
   const moveGroup = (from: number, to: number) =>
@@ -117,13 +124,17 @@ function App() {
     flushSync(() => {
       setGroups(groupsOf(preset))
       setNewGroupId(null)
+      hint.show()
     })
     // カードに合わせてスクロールすると、ロゴと合計金額が画面の外に出てしまう
     cardRef.current?.focus({ preventScroll: true })
   }
 
   const resetGroups = () => {
-    flushSync(() => setGroups([]))
+    flushSync(() => {
+      setGroups([])
+      hint.clear()
+    })
     presetsRef.current?.querySelector('button')?.focus()
   }
 
@@ -213,6 +224,17 @@ function App() {
                 <b className="number">{formatSigned(result.diff)}円</b>
               </p>
             </div>
+            {hint.phase !== 'hidden' && (
+              // 金額ボタン自体が「金額を固定」と読み上げるので、支援技術には重ねて伝えない
+              <p
+                className="hint"
+                aria-hidden="true"
+                data-leaving={hint.phase === 'leaving' || undefined}
+                style={{ '--hint-out': `${HINT_OUT_MS}ms` }}
+              >
+                タップで金額を固定
+              </p>
+            )}
           </section>
         )}
 
@@ -220,7 +242,10 @@ function App() {
           <PresetPicker
             ref={presetsRef}
             onPick={pickPreset}
-            onScratch={addGroup}
+            onScratch={() => {
+              addGroup()
+              hint.show()
+            }}
           />
         ) : (
           <div className="controls">
