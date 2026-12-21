@@ -11,10 +11,6 @@
     {
       "pattern": "app.hidezosuganuma.net/keisha*",
       "zone_name": "hidezosuganuma.net"
-    },
-    {
-      "pattern": "app.hidezosuganuma.net/robots.txt",
-      "zone_name": "hidezosuganuma.net"
     }
   ]
 }
