@@ -974,7 +974,12 @@ button:disabled {
 
   .presets {
     margin-block: 0;
-    padding-top: 0;
+    /* 泡の縁から離す */
+    padding-top: 1.75rem;
+  }
+
+  .presets-label {
+    margin-bottom: 0.5rem;
   }
 
   .sheet {
