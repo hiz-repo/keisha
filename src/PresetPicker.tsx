@@ -14,7 +14,7 @@ export function PresetPicker({ ref, onPick, onScratch }: Props) {
   return (
     <div ref={ref} className="presets" role="group" aria-labelledby="presets">
       <p id="presets" className="presets-label">
-        グループを選ぶ
+        どんな集まり？
       </p>
       {PRESETS.map((preset, index) => {
         const Icon = ICONS[preset.id]
