@@ -61,14 +61,13 @@ function App() {
   }, [copyState])
 
   // 最初に何をすればいいか分かるよう、合計金額の入力を促す。入力が始まったら消す
-  const totalHint = useHint(true, {
-    initiallyShown: total === 0,
-    persistent: true,
-  })
+  const totalHint = useHint(true, { initiallyShown: total === 0 })
 
-  // グループを作ったら、金額をタップすると固定できることを知らせる。
+  // グループを作ったら、金額をタップすると固定できることを知らせる。見落とさないよう、何か操作するまで出しておく。
   // 合計金額が未入力の間は固定できないので、入力されて上の吹き出しが消えるまで待つ
-  const hint = useHint(total > 0 && totalHint.phase === 'hidden')
+  const hint = useHint(total > 0 && totalHint.phase === 'hidden', {
+    untilInteraction: true,
+  })
 
   const { slope, unit, rounding } = preferences
   const resultFor = (rounding: Rounding) =>
@@ -108,7 +107,6 @@ function App() {
 
   // 0人のグループは支払わないので、固定も外す
   const updateGroup = (id: number, patch: Partial<Omit<Group, 'id'>>) => {
-    if ('fixed' in patch) hint.dismiss()
     setGroups((prev) =>
       prev.map((g) => {
         if (g.id !== id) return g
