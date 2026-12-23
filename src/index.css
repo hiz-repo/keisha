@@ -248,6 +248,7 @@ button:disabled {
 }
 
 .total {
+  position: relative;
   align-self: center;
   display: flex;
   align-items: baseline;
@@ -289,37 +290,80 @@ button:disabled {
   }
 }
 
-/* 金額をタップすると固定できることを、グループを作ったときだけ控えめに知らせる */
+/* 吹き出し。置き場所としっぽの向きは、出す場所ごとに決める */
 .hint {
   position: absolute;
-  right: 1.25rem;
-  bottom: calc(100% - 0.25rem);
   padding: 0.25rem 0.625rem;
   border-radius: 0.75rem;
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.5;
-  /* ライトモードでは白い泡に重なっても埋もれないよう、濃い色にする */
-  --hint-fill: light-dark(#5c5440, var(--card));
-  color: light-dark(var(--on-ink), var(--muted));
+  white-space: nowrap;
+  color: var(--hint-ink);
   background: var(--hint-fill);
   box-shadow: 0 0.25rem 0.75rem -0.25rem var(--shadow);
   pointer-events: none;
-  /* しっぽを起点に膨らみ、しぼむ */
-  transform-origin: calc(100% - 1.5rem) 100%;
   animation: hint-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 
   &[data-leaving] {
     animation: hint-out var(--hint-out) cubic-bezier(0.45, 0, 0.55, 1) both;
   }
 
-  /* 下の金額を指す */
   &::after {
     content: '';
     position: absolute;
+    border: 0.3125rem solid transparent;
+  }
+}
+
+/* 最初の操作として、合計金額の入力を促す。押すと入力欄にフォーカスする */
+.total > .hint {
+  top: calc(100% + 0.4375rem);
+  /* 「円」のぶん（1.375rem）を除いた入力欄の中央に置く。
+     吹き出しが入力欄より広くても中央に揃うよう、左右に余裕を持たせる */
+  left: -10rem;
+  right: calc(1.375rem - 10rem);
+  width: max-content;
+  margin-inline: auto;
+  font-size: 0.875rem;
+  --hint-ink: var(--on-ink);
+  --hint-fill: var(--ink);
+  pointer-events: auto;
+  /* しっぽを起点に膨らみ、しぼむ。出ている間は軽く上下して目を引く */
+  transform-origin: 50% 0;
+  animation:
+    hint-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both,
+    hint-bob 1.6s ease-in-out 0.3s infinite;
+
+  &[data-leaving] {
+    animation:
+      hint-out var(--hint-out) cubic-bezier(0.45, 0, 0.55, 1) both,
+      hint-bob 1.6s ease-in-out 0.3s infinite;
+  }
+
+  /* 上の入力欄を指す */
+  &::after {
+    bottom: 100%;
+    left: calc(50% - 0.3125rem);
+    border-bottom-color: var(--hint-fill);
+    border-top: 0;
+  }
+}
+
+/* 金額をタップすると固定できることを、グループを作ったときだけ控えめに知らせる */
+.card > .hint {
+  right: 1.25rem;
+  bottom: calc(100% - 0.25rem);
+  /* ライトモードでは白い泡に重なっても埋もれないよう、濃い色にする */
+  --hint-ink: light-dark(var(--on-ink), var(--muted));
+  --hint-fill: light-dark(#5c5440, var(--card));
+  /* しっぽを起点に膨らみ、しぼむ */
+  transform-origin: calc(100% - 1.5rem) 100%;
+
+  /* 下の金額を指す */
+  &::after {
     top: 100%;
     right: 1.25rem;
-    border: 0.3125rem solid transparent;
     border-top-color: var(--hint-fill);
     border-bottom: 0;
   }
@@ -338,6 +382,13 @@ button:disabled {
     opacity: 0;
     translate: 0 0.125rem;
     scale: 0.96;
+  }
+}
+
+/* translate と別のプロパティで動かし、出入りのアニメーションと重ねられるようにする */
+@keyframes hint-bob {
+  50% {
+    transform: translateY(-0.1875rem);
   }
 }
 

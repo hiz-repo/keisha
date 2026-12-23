@@ -60,9 +60,15 @@ function App() {
     return () => clearTimeout(timer)
   }, [copyState])
 
+  // 最初に何をすればいいか分かるよう、合計金額の入力を促す。入力が始まったら消す
+  const totalHint = useHint(true, {
+    initiallyShown: total === 0,
+    persistent: true,
+  })
+
   // グループを作ったら、金額をタップすると固定できることを知らせる。
-  // 合計金額が未入力の間は固定できないので、入力されるまで待つ
-  const hint = useHint(total > 0)
+  // 合計金額が未入力の間は固定できないので、入力されて上の吹き出しが消えるまで待つ
+  const hint = useHint(total > 0 && totalHint.phase === 'hidden')
 
   const { slope, unit, rounding } = preferences
   const resultFor = (rounding: Rounding) =>
@@ -147,6 +153,7 @@ function App() {
 
   const copy = async () => {
     if (!ready) {
+      if (total === 0) totalHint.show()
       document.getElementById('total')?.focus()
       return
     }
@@ -175,9 +182,23 @@ function App() {
             max={MAX_TOTAL}
             placeholder="0"
             autoFocus={total === 0}
-            onChange={setTotal}
+            onChange={(total) => {
+              setTotal(total)
+              if (total > 0) totalHint.dismiss()
+            }}
           />
           円
+          {totalHint.phase !== 'hidden' && (
+            // 入力欄自体が「合計金額」と読み上げるので、支援技術には重ねて伝えない
+            <span
+              className="hint"
+              aria-hidden="true"
+              data-leaving={totalHint.phase === 'leaving' || undefined}
+              style={{ '--hint-out': `${HINT_OUT_MS}ms` }}
+            >
+              金額を入力！
+            </span>
+          )}
         </label>
 
         {groups.length > 0 && (
