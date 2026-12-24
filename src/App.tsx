@@ -34,8 +34,8 @@ import { useScrollClamp } from './useScrollClamp.ts'
 type CopyState = 'idle' | 'copied' | 'failed'
 
 const COPY_LABELS: Record<CopyState, string> = {
-  idle: 'コピー',
-  copied: 'コピーしました',
+  idle: '支払額をコピー',
+  copied: 'コピーしました！',
   failed: 'コピーできませんでした',
 }
 
