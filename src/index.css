@@ -149,7 +149,7 @@ button:disabled {
 
 .beer {
   position: absolute;
-  inset: calc(env(safe-area-inset-top) + 7.125rem) -20vw -50vh;
+  inset: calc(env(safe-area-inset-top) + 7.375rem) -20vw -50vh;
   background: var(--beer);
   mask: radial-gradient(
       circle at 50% 0,
@@ -175,6 +175,7 @@ button:disabled {
   display: flex;
   justify-content: center;
   padding-top: calc(env(safe-area-inset-top) + 0.5rem);
+  padding-bottom: 0.25rem;
 
   & > h1 {
     font-size: 1.125rem;
@@ -999,7 +1000,7 @@ button:disabled {
 @media (min-width: 40rem) {
   .beer {
     --beer-tilt: 2.5deg;
-    top: 10.5rem;
+    top: 10.75rem;
   }
 
   .header {
