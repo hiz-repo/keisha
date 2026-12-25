@@ -144,6 +144,17 @@ function App() {
     presetsRef.current?.querySelector('button')?.focus()
   }
 
+  // 傾斜や単位は好みの設定なので、リセットボタンと同じく残す
+  const goHome = () => {
+    setTotal(0)
+    setGroups([])
+    setNewGroupId(null)
+    setCopyState('idle')
+    hint.clear()
+    totalHint.show()
+    window.scrollTo({ top: 0 })
+  }
+
   const removeGroup = (id: number) => {
     if (groups.length === 1) resetGroups()
     else setGroups((prev) => prev.filter((g) => g.id !== id))
@@ -166,8 +177,16 @@ function App() {
       <div className="beer" aria-hidden="true" />
 
       <header className="header">
-        <Mug />
-        <h1>keisha</h1>
+        <h1>
+          <button
+            type="button"
+            aria-label="keisha リセットしてトップに戻る"
+            onClick={goHome}
+          >
+            <Mug />
+            keisha
+          </button>
+        </h1>
       </header>
 
       <main className="main">
